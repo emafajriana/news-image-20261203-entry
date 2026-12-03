@@ -12,6 +12,13 @@
 import os
 import sys
 
+# The grader runs this file as `python3 -P -s /bot/main.py` with working
+# directory /, and -P keeps the script's own directory off sys.path, so the
+# sibling imports below (render, scenes, data) would fail there with
+# ModuleNotFoundError even though a plain local run works. Put this file's
+# directory on sys.path first, wherever the file actually lives.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from render import Canvas, png_bytes
 from scenes import SCENES, draw_map
 from data import STORIES, TIMELINE
@@ -197,6 +204,9 @@ def main():
     data = png_bytes(cv)
     with open(path, 'wb') as f:
         f.write(data)
+    # the grader reads entry.png back as a different user; set its mode
+    # explicitly instead of depending on this process's umask
+    os.chmod(path, 0o644)
     print(f'wrote {path}: {len(data)} bytes, {W}x{H}')
 
 
